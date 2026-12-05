@@ -1526,7 +1526,7 @@
     });
 
     // --- FEEDBACK SYSTEM ---
-    const FORMSPREE_ENDPOINT = "";
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/maejwrpl";
     let feedbackItems = safeGet("firstcallcv_feedback", []);
 
     function renderFeedback() {
@@ -1590,7 +1590,7 @@
         try {
           await fetch(FORMSPREE_ENDPOINT, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(entry)
           });
         } catch {}

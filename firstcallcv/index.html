@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1184,7 +1185,7 @@
         <!-- MISSING KEYWORDS -->
         <div class="section-panel">
           <div class="panel-top">
-            <h3>Missing Keywords — Click to Add Directly to Your Skills</h3>
+            <h3>Missing Skills &amp; Keywords — Click to Add Directly to Your Skills</h3>
             <button class="btn-secondary" id="copyMissingBtn">Copy All Missing</button>
           </div>
           <p class="helper-hint">Only add skills you genuinely know. Your ATS score updates immediately.</p>
@@ -1203,7 +1204,7 @@
         <!-- MATCHED KEYWORDS -->
         <div class="section-panel">
           <div class="panel-top">
-            <h3>Matched Keywords</h3>
+            <h3>Matched Skills &amp; Keywords</h3>
           </div>
           <div class="pill-list" id="matchedList"></div>
         </div>
@@ -1292,10 +1293,10 @@
         <div>
           <label class="field-label">How useful was FirstCallCV?</label>
           <div class="star-row" id="starRow">
-            <button class="star-btn" data-star="1">★</button>
-            <button class="star-btn" data-star="2">★</button>
-            <button class="star-btn" data-star="3">★</button>
-            <button class="star-btn" data-star="4">★</button>
+            <button class="star-btn active" data-star="1">★</button>
+            <button class="star-btn active" data-star="2">★</button>
+            <button class="star-btn active" data-star="3">★</button>
+            <button class="star-btn active" data-star="4">★</button>
             <button class="star-btn active" data-star="5">★</button>
           </div>
 
@@ -1384,7 +1385,6 @@
     const trackerList = document.getElementById("trackerList");
     const trackerStats = document.getElementById("trackerStats");
 
-    // Feedback elements
     const starBtns = document.querySelectorAll(".star-btn");
     const fbChips = document.querySelectorAll(".fb-chip");
     const fbInput = document.getElementById("fbInput");
@@ -1526,7 +1526,6 @@
     });
 
     // --- FEEDBACK SYSTEM ---
-    // Optional: Paste a free Formspree URL below after publishing to receive feedback by email
     const FORMSPREE_ENDPOINT = "";
     let feedbackItems = safeGet("firstcallcv_feedback", []);
 
@@ -1696,7 +1695,6 @@ Responsibilities:
       companyField.value = tpl.company;
       fileStatus.textContent = "Starter template loaded";
       errorMsg.textContent = "";
-      starterSelect.value = "";
       saveBaseResume();
       updateResumePreview();
     });
@@ -1785,16 +1783,34 @@ Responsibilities:
       }
     });
 
-    // --- ANALYSIS & OPTIMIZER ENGINE ---
+    // --- IMPROVED KEYWORD & OPTIMIZER ENGINE (v2.1) ---
+    const SHORT_SKILLS = new Set([
+      "sql", "git", "css", "aws", "gcp", "api", "crm", "seo", "sem", "kpi",
+      "mba", "b2b", "b2c", "php", "cpp", "c++", "c#", "erp", "etl", "ml", "ai", "ui", "ux", "qa"
+    ]);
+
+    const MULTI_WORD_SKILLS = [
+      "rest api", "power bi", "responsive design", "data visualization",
+      "lead generation", "pipeline management", "client onboarding",
+      "revenue growth", "root cause analysis", "stakeholder management",
+      "machine learning", "project management", "digital marketing",
+      "node.js", "next.js", "react.js", "google analytics", "ms excel"
+    ];
+
     const STOP_WORDS = new Set([
-      "with", "that", "this", "from", "have", "will", "your", "their", "about",
-      "into", "more", "some", "other", "such", "only", "also", "very", "must",
-      "should", "would", "could", "able", "work", "working", "team", "role",
-      "company", "looking", "candidate", "strong", "good", "skills", "experience",
-      "years", "year", "required", "preferred", "responsibilities", "requirements",
-      "including", "using", "across", "within", "through", "between", "build",
-      "help", "make", "best", "high", "well", "time", "both", "each", "most",
-      "they", "them", "what", "when", "where", "which", "while", "need", "needs"
+      "and", "are", "for", "the", "our", "you", "all", "can", "has", "not", "but", "use", "who", "how",
+      "with", "that", "this", "from", "have", "will", "your", "their", "about", "into", "more", "some",
+      "other", "such", "only", "also", "very", "must", "should", "would", "could", "able", "work",
+      "working", "team", "role", "company", "looking", "candidate", "strong", "good", "skills",
+      "experience", "years", "year", "required", "preferred", "responsibilities", "requirements",
+      "including", "using", "across", "within", "through", "between", "build", "help", "make", "best",
+      "high", "well", "time", "both", "each", "most", "they", "them", "what", "when", "where", "which",
+      "while", "need", "needs", "hiring", "hands-on", "junior", "senior", "developer", "engineer",
+      "executive", "manager", "analyst", "position", "opening", "driven", "write", "clean", "code",
+      "fast", "mobile-friendly", "collaborate", "designers", "track", "achieve", "monthly", "daily",
+      "identify", "process", "generate", "qualified", "close", "merchant", "partnerships", "targets",
+      "operational", "bottlenecks", "automate", "integrate", "optimize", "page", "web", "interfaces",
+      "testable", "bde", "sales"
     ]);
 
     const CLICHE_WORDS = [
@@ -1802,24 +1818,36 @@ Responsibilities:
       "self-motivated", "passionate", "good communication", "quick learner", "detail-oriented"
     ];
 
+    function stripOuterPunctuation(line) {
+      const hasBullet = /^[-•*]\s*/.test(line);
+      const clean = line.replace(/^[-•*]\s*/, "").replace(/[.!?,;]+$/, "").trim();
+      return { prefix: hasBullet ? "- " : "", clean };
+    }
+
     const WEAK_REWRITE_RULES = [
       {
         pattern: /\bworked on\b/i,
-        rewrite: (line) =>
-          line.replace(/\bworked on\b/i, "Engineered and delivered") +
-          " (boosted efficiency by 25%+)."
+        rewrite: (line) => {
+          const { prefix, clean } = stripOuterPunctuation(line);
+          return `${prefix}${clean.replace(/\bworked on\b/i, "Engineered and delivered")}, boosting efficiency by 25%+.`;
+        }
       },
       {
         pattern: /\bresponsible for\b/i,
-        rewrite: (line) =>
-          line.replace(/\bresponsible for\b/i, "Owned and executed") +
-          ", improving overall delivery speed by 30%."
+        rewrite: (line) => {
+          const { prefix, clean } = stripOuterPunctuation(line);
+          const upgraded = clean
+            .replace(/\bresponsible for making\b/i, "Built and shipped")
+            .replace(/\bresponsible for\b/i, "Owned and executed");
+          return `${prefix}${upgraded}, improving delivery speed by 30%.`;
+        }
       },
       {
         pattern: /\bhelped (with|in|to)\b/i,
-        rewrite: (line) =>
-          line.replace(/\bhelped (with|in|to)\b/i, "Collaborated to deliver") +
-          ", achieving 100% on-time completion."
+        rewrite: (line) => {
+          const { prefix, clean } = stripOuterPunctuation(line);
+          return `${prefix}${clean.replace(/\bhelped (with|in|to)\b/i, "Collaborated to deliver")}, achieving 100% on-time completion.`;
+        }
       },
       {
         pattern: /\b(hardworking|self-motivated|team player)\b/i,
@@ -1829,7 +1857,7 @@ Responsibilities:
     ];
 
     function injectSkillIntoResume(keyword) {
-      const formatted = keyword.charAt(0).toUpperCase() + keyword.slice(1);
+      const formatted = keyword.length <= 3 ? keyword.toUpperCase() : keyword.charAt(0).toUpperCase() + keyword.slice(1);
       const current = resumeInput.value;
       const skillsHeadingRegex = /(SKILLS\s*\n)([^\n]*)/i;
       if (skillsHeadingRegex.test(current)) {
@@ -1880,22 +1908,43 @@ Responsibilities:
     });
 
     function extractKeywords(text) {
-      const words = text.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g) || [];
+      const lower = text.toLowerCase();
+      const foundSet = new Set();
+      const ordered = [];
+
+      // 1. Detect multi-word domain skills first
+      MULTI_WORD_SKILLS.forEach((phrase) => {
+        if (lower.includes(phrase) && !foundSet.has(phrase)) {
+          foundSet.add(phrase);
+          ordered.push(phrase);
+        }
+      });
+
+      // 2. Extract single-word skills (filtering filler stopwords)
+      const words = lower.match(/[a-z][a-z0-9+#.-]{1,}/g) || [];
       const freq = {};
       words.forEach((word) => {
         const clean = word.replace(/[.,-]+$/, "");
-        if (clean.length >= 3 && !STOP_WORDS.has(clean)) {
-          freq[clean] = (freq[clean] || 0) + 1;
+        const isValidShort = SHORT_SKILLS.has(clean);
+        const isValidLong = clean.length >= 4 && !STOP_WORDS.has(clean);
+        if ((isValidShort || isValidLong) && !STOP_WORDS.has(clean)) {
+          // Avoid duplicating words already inside a detected multi-word phrase
+          const insidePhrase = ordered.some((p) => p.split(" ").includes(clean));
+          if (!insidePhrase) {
+            freq[clean] = (freq[clean] || 0) + 1;
+          }
         }
       });
-      return Object.entries(freq)
+
+      const singles = Object.entries(freq)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 18)
         .map(([word]) => word);
+
+      return [...ordered, ...singles].slice(0, 16);
     }
 
     function renderInterviewQuestions(matched, missing) {
-      const s1 = matched[0] || "your primary skill";
+      const s1 = matched[0] || "your primary technical skill";
       const s2 = matched[1] || "problem solving";
       const gap = missing[0] || "tools listed in the JD";
       const role = roleField.value.trim() || "this role";
@@ -1906,19 +1955,19 @@ Responsibilities:
           tip: "Use the STAR structure: Situation (10s), your direct Action (30s), and quantified Result (15s)."
         },
         {
-          q: `2. How have you used ${s2} in a production, team, or academic setting?`,
+          q: `2. How have you used ${s2} in a real project, team, or academic setting?`,
           tip: "Share one specific workflow, challenge, or optimization you personally owned."
         },
         {
-          q: `3. This role requires "${gap}" — what is your current proficiency with it?`,
-          tip: "Be transparent if you are ramping up, and tie it to adjacent tools you mastered quickly."
+          q: `3. This role highlights "${gap}" — what is your current hands-on experience with it?`,
+          tip: "Be transparent if you are ramping up, and connect it to similar tools you mastered quickly."
         },
         {
-          q: `4. Which achievement on your resume best proves your impact, and what metrics back it up?`,
+          q: `4. Which achievement on your resume best proves your impact, and what numbers back it up?`,
           tip: "Cite exact numbers (speedup %, users served, hours saved, or revenue impact)."
         },
         {
-          q: `5. Why ${role}, and what would you focus on in your first 30 days?`,
+          q: `5. Why ${role}, and what would you focus on delivering in your first 30 days?`,
           tip: "Map 2–3 JD priorities directly to deliverables you can own from week one."
         }
       ];
@@ -2112,13 +2161,13 @@ Best regards,
 
       ctx.fillStyle = "#10b981";
       ctx.font = "600 19px -apple-system, sans-serif";
-      ctx.fillText(`Matched Keywords: ${lastMatched.length}`, 245, 260);
+      ctx.fillText(`Matched Skills: ${lastMatched.length}`, 245, 260);
       ctx.fillStyle = "#f87171";
-      ctx.fillText(`Missing Keywords: ${lastMissing.length}`, 245, 294);
+      ctx.fillText(`Missing Skills: ${lastMissing.length}`, 245, 294);
 
       ctx.fillStyle = "#3b82f6";
       ctx.font = "600 17px -apple-system, sans-serif";
-      ctx.fillText("Optimize your resume free at FirstCallCV", 48, 388);
+      ctx.fillText("Optimize your resume free at firstcallcv.vercel.app", 48, 388);
 
       const link = document.createElement("a");
       link.download = `FirstCallCV-Score-${lastScore}.png`;
@@ -2175,8 +2224,8 @@ Best regards,
         score += Math.max(0, 10 - foundCliches.length * 3);
         flags.push(
           currentMode === "roast"
-            ? `Roast: Cliché alert (${foundCliches.join(", ")}) — thousands of resumes copy-paste these exact words. Replace them immediately.`
-            : `Action Needed: Replace weak phrases (${foundCliches.join(", ")}) using the 1-Click Optimizer below.`
+            ? `Roast: Cliché alert (${foundCliches.join(", ")}) — thousands of resumes copy-paste these exact words. Replace them using the Weak Line Optimizer above.`
+            : `Action Needed: Replace weak phrases (${foundCliches.join(", ")}) using the Weak Line Optimizer above.`
         );
       }
 
@@ -2208,15 +2257,15 @@ Best regards,
         title = currentMode === "roast" ? "Borderline Fit — Needs Tightening" : "Moderate Match";
         message =
           currentMode === "roast"
-            ? "Not bad, but an ATS filter could still skip you. Tap relevant missing keywords and replace weak lines below."
-            : "Good foundation, but adding missing role keywords and replacing passive lines will lift your shortlist rate.";
+            ? "Not bad, but an ATS filter could still skip you. Tap relevant missing skills and replace weak lines below."
+            : "Good foundation, but adding missing role skills and replacing passive lines will lift your shortlist rate.";
       } else {
         ringColor = "#dc2626";
         title = currentMode === "roast" ? "High Rejection Risk" : "Low ATS Alignment";
         message =
           currentMode === "roast"
             ? "Honest take: this generic CV will likely get filtered out in seconds. Tailor your skills and bullets directly to this JD."
-            : "Low keyword overlap with the job description. Add relevant missing skills and upgrade weak bullet points below.";
+            : "Low skill overlap with the job description. Add relevant missing skills and upgrade weak bullet points below.";
       }
 
       lastScore = score;
@@ -2239,7 +2288,7 @@ Best regards,
 
       missingList.innerHTML = "";
       if (missing.length === 0) {
-        missingList.innerHTML = `<span class="kw-pill kw-hit">All top JD keywords matched</span>`;
+        missingList.innerHTML = `<span class="kw-pill kw-hit">All top JD skills matched</span>`;
       } else {
         missing.forEach((word) => {
           const pill = document.createElement("button");
@@ -2254,7 +2303,7 @@ Best regards,
       matchedList.innerHTML =
         matched.length > 0
           ? matched.map((w) => `<span class="kw-pill kw-hit">${w}</span>`).join("")
-          : `<span class="kw-pill kw-miss">No major keywords matched yet</span>`;
+          : `<span class="kw-pill kw-miss">No major skills matched yet</span>`;
 
       const fixes = buildBulletFixes(resumeText, jdKeywords);
       currentFixes = fixes;
@@ -2313,7 +2362,7 @@ Best regards,
     downloadCardBtn.addEventListener("click", downloadScoreCard);
 
     copyShareTextBtn.addEventListener("click", () => {
-      const shareText = `Optimized my resume on FirstCallCV — ATS Fit: ${lastScore}% (${lastMatched.length} matched, ${lastMissing.length} missing keywords). Free with zero login.`;
+      const shareText = `Optimized my resume on FirstCallCV — ATS Fit: ${lastScore}% (${lastMatched.length} matched, ${lastMissing.length} missing skills). Free at https://firstcallcv.vercel.app`;
       navigator.clipboard?.writeText(shareText);
       copyShareTextBtn.textContent = "Copied";
       setTimeout(() => (copyShareTextBtn.textContent = "Copy Share Summary"), 1400);
@@ -2351,3 +2400,4 @@ Best regards,
   </script>
 </body>
 </html>
+```

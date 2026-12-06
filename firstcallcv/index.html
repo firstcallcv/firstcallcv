@@ -576,9 +576,72 @@
     .tool-chip:hover { border-color: var(--primary); color: var(--primary); }
     .tool-chip.clear-chip:hover { border-color: var(--danger); color: var(--danger); }
 
+    /* TRUE MULTI-VIEW APP (ZERO LONG SCROLL) */
+    .app-view {
+      display: none;
+      animation: fadeView 0.18s ease;
+    }
+
+    .app-view.active {
+      display: block;
+    }
+
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mobile-subnav {
+      display: flex;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      position: sticky;
+      top: 59px;
+      z-index: 45;
+      scrollbar-width: none;
+    }
+
+    .mobile-subnav::-webkit-scrollbar { display: none; }
+
+    .view-nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .view-nav-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .view-nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(79, 70, 229, 0.25);
+    }
+
+    .compact-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+
     textarea {
       width: 100%;
-      height: 220px;
+      height: 165px;
       padding: 14px;
       border-radius: 12px;
       border: 1px solid var(--border-strong);
@@ -943,10 +1006,10 @@
   </style>
 </head>
 <body>
-  <!-- STICKY NAVIGATION -->
+  <!-- STICKY TOP BAR -->
   <nav class="navbar">
     <div class="nav-inner">
-      <a class="logo" href="#">
+      <a class="logo" href="#" id="logoHomeBtn">
         <span class="logo-mark">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
@@ -955,99 +1018,96 @@
         FirstCall<span>CV</span>
       </a>
 
-      <div class="nav-links">
-        <a class="nav-link" href="#workspace">Workspace</a>
-        <a class="nav-link" href="#feedback">Feedback</a>
-        <a class="nav-link" href="#faq">FAQ</a>
-      </div>
-
       <div class="nav-actions">
         <button class="btn-ghost" id="themeToggle">Dark Mode</button>
-        <a class="btn-cta-sm" href="#workspace">Scan My CV</a>
+        <button class="btn-cta-sm" id="navScanBtn" style="border:none;cursor:pointer;">Scan My CV</button>
       </div>
     </div>
   </nav>
 
-  <!-- SPLIT HERO -->
-  <section class="hero-wrap">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <span class="hero-pill"><span class="dot"></span> 100% Free &bull; Zero Sign-Up &bull; Private In-Browser</span>
-        <h1>Build an <span class="grad">ATS-proof resume</span> that lands your first interview call.</h1>
-        <p>Upload your PDF or paste your CV, fix weak lines in 1 click without breaking formatting, export a clean PDF with optional photo, and track every application.</p>
-        <div class="hero-btns">
-          <a class="btn-primary" href="#workspace">Optimize Your Resume Free &rarr;</a>
-          <button class="btn-secondary" id="heroSampleBtn">Try Live Sample</button>
-        </div>
-        <div class="hero-stats">
-          <span><strong>₹0</strong> Forever Free</span>
-          <span><strong>100%</strong> On-Device Privacy</span>
-          <span><strong>1-Click</strong> Fix &amp; PDF Export</span>
-        </div>
-      </div>
+  <!-- 1-TAP APP VIEW SWITCHER (ZERO LONG SCROLL) -->
+  <div class="mobile-subnav">
+    <button class="view-nav-btn active" data-view="viewHome">Home</button>
+    <button class="view-nav-btn" data-view="viewScanner">ATS Scanner</button>
+    <button class="view-nav-btn" data-view="viewStudio">Templates &amp; PDF</button>
+    <button class="view-nav-btn" data-view="viewPrep">Interview &amp; HR</button>
+    <button class="view-nav-btn" data-view="viewTracker">Job Tracker <span class="tab-badge" id="trackerCountBadge">0</span></button>
+    <button class="view-nav-btn" data-view="viewFeedback">Feedback &amp; FAQ</button>
+  </div>
 
-      <div class="hero-mockup" aria-hidden="true">
-        <div class="mock-top">
-          <div>
-            <div class="mock-name">Aarav Mehta</div>
-            <div class="mock-role">Frontend Software Engineer</div>
+  <!-- VIEW 1: HOME (CLEAN SPLIT HERO + 3 STEPS) -->
+  <div class="app-view active" id="viewHome">
+    <section class="hero-wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="hero-pill"><span class="dot"></span> 100% Free &bull; Zero Sign-Up &bull; Private In-Browser</span>
+          <h1>Build an <span class="grad">ATS-proof resume</span> that lands your first interview call.</h1>
+          <p>Upload your PDF or paste your CV, fix weak lines in 1 click without breaking formatting, export a clean PDF with optional photo, and track every application.</p>
+          <div class="hero-btns">
+            <button class="btn-primary" id="heroStartBtn">Optimize Your Resume Free &rarr;</button>
+            <button class="btn-secondary" id="heroSampleBtn">Try Live Sample</button>
           </div>
-          <div class="mock-score-badge">ATS Fit: 91%</div>
+          <div class="hero-stats">
+            <span><strong>₹0</strong> Forever Free</span>
+            <span><strong>100%</strong> On-Device Privacy</span>
+            <span><strong>1-Click</strong> Fix &amp; PDF Export</span>
+          </div>
         </div>
-        <div class="mock-line w90"></div>
-        <div class="mock-line w75"></div>
-        <div class="mock-line w60"></div>
-        <div class="mock-chips">
-          <span class="mock-chip ok">✓ React</span>
-          <span class="mock-chip ok">✓ TypeScript</span>
-          <span class="mock-chip ok">✓ REST API</span>
-          <span class="mock-chip">+ Tailwind</span>
+
+        <div class="hero-mockup" aria-hidden="true">
+          <div class="mock-top">
+            <div>
+              <div class="mock-name">Aarav Mehta</div>
+              <div class="mock-role">Frontend Software Engineer</div>
+            </div>
+            <div class="mock-score-badge">ATS Fit: 91%</div>
+          </div>
+          <div class="mock-line w90"></div>
+          <div class="mock-line w75"></div>
+          <div class="mock-line w60"></div>
+          <div class="mock-chips">
+            <span class="mock-chip ok">✓ React</span>
+            <span class="mock-chip ok">✓ TypeScript</span>
+            <span class="mock-chip ok">✓ REST API</span>
+            <span class="mock-chip">+ Tailwind</span>
+          </div>
+          <div class="mock-fix-box">
+            <strong>1-Click Line Upgrade Applied</strong>
+            Engineered responsive web dashboards using React, improving page load speed by 32%.
+          </div>
         </div>
-        <div class="mock-fix-box">
-          <strong>1-Click Line Upgrade Applied</strong>
-          Engineered responsive web dashboards using React, improving page load speed by 32%.
+      </div>
+    </section>
+
+    <section class="steps-strip" style="margin-bottom:28px;">
+      <div class="step-card">
+        <span class="step-num">1</span>
+        <div>
+          <h3>Upload or Paste Resume</h3>
+          <p>Line-preserving PDF parser keeps your headings &amp; bullets clean.</p>
         </div>
       </div>
-    </div>
-  </section>
+      <div class="step-card">
+        <span class="step-num">2</span>
+        <div>
+          <h3>1-Click ATS Optimization</h3>
+          <p>Add missing skills &amp; upgrade weak lines 1-for-1 without losing format.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">3</span>
+        <div>
+          <h3>Export PDF &amp; Track Roles</h3>
+          <p>Download a crisp ATS PDF, send HR outreach, and track interviews.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
-  <!-- 3-STEP VISUAL GUIDE -->
-  <section class="steps-strip">
-    <div class="step-card">
-      <span class="step-num">1</span>
-      <div>
-        <h3>Upload or Paste Resume</h3>
-        <p>Line-preserving PDF parser keeps your headings &amp; bullets clean.</p>
-      </div>
-    </div>
-    <div class="step-card">
-      <span class="step-num">2</span>
-      <div>
-        <h3>1-Click ATS Optimization</h3>
-        <p>Add missing skills &amp; upgrade weak lines 1-for-1 without losing format.</p>
-      </div>
-    </div>
-    <div class="step-card">
-      <span class="step-num">3</span>
-      <div>
-        <h3>Export PDF &amp; Track Roles</h3>
-        <p>Download a crisp ATS PDF, send HR outreach, and track interviews.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- MAIN TABBED WORKSPACE -->
-  <main class="container" id="workspace">
-    <div class="workspace-shell">
-      <div class="app-tabs">
-        <button class="app-tab active" data-panel="panelScanner">1. ATS Scanner &amp; Fixer</button>
-        <button class="app-tab" data-panel="panelStudio">2. Templates &amp; PDF</button>
-        <button class="app-tab" data-panel="panelPrep">3. Interview &amp; HR Outreach</button>
-        <button class="app-tab" data-panel="panelTracker">4. Job Tracker <span class="tab-badge" id="trackerCountBadge">0</span></button>
-      </div>
-
-      <!-- TAB 1: ATS SCANNER & FIXER -->
-      <div class="app-panel active" id="panelScanner">
+  <!-- VIEW 2: ATS SCANNER & FIXER -->
+  <div class="app-view" id="viewScanner">
+    <div class="compact-wrap">
+      <div class="card" style="margin-bottom:0;">
         <div class="upload-bar">
           <div class="upload-left">
             <label class="btn-secondary" for="fileInput">Upload Resume (PDF / TXT)</label>
@@ -1179,9 +1239,13 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- TAB 2: TEMPLATES & DIRECT PDF EXPORT -->
-      <div class="app-panel" id="panelStudio">
+  <!-- VIEW 3: TEMPLATES & PDF STUDIO -->
+  <div class="app-view" id="viewStudio">
+    <div class="compact-wrap">
+      <div class="card" style="margin-bottom:0;">
         <div class="panel-top">
           <h3>ATS Resume Templates &amp; Direct PDF Export</h3>
         </div>
@@ -1207,41 +1271,47 @@
           <button class="btn-secondary" id="printPdfBtn">Print / Save Clean PDF</button>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- TAB 3: INTERVIEW PREP & HR OUTREACH -->
-      <div class="app-panel" id="panelPrep">
-        <div class="panel-box">
-          <div class="panel-top">
-            <h3>Likely Interview Questions for This Role</h3>
-          </div>
-          <div class="iq-list" id="iqList">
-            <p class="helper-hint" style="margin:0;">Run an ATS scan in Tab 1 to generate tailored interview questions for your target JD.</p>
-          </div>
+  <!-- VIEW 4: INTERVIEW PREP & HR OUTREACH -->
+  <div class="app-view" id="viewPrep">
+    <div class="compact-wrap">
+      <div class="card">
+        <div class="panel-top">
+          <h3>Likely Interview Questions for This Role</h3>
         </div>
-
-        <div class="panel-box" style="margin-bottom:0;">
-          <div class="panel-top">
-            <h3>HR &amp; Referral Outreach Templates</h3>
-            <button class="btn-secondary" id="copyOutreachBtn">Copy Message</button>
-          </div>
-
-          <div class="outreach-inputs">
-            <input class="text-input" id="roleField" placeholder="Role title (e.g., Frontend Developer)" />
-            <input class="text-input" id="companyField" placeholder="Company name (e.g., Razorpay, Zomato)" />
-          </div>
-
-          <div class="tab-row">
-            <button class="tab-btn active" data-tab="referral">LinkedIn Referral DM</button>
-            <button class="tab-btn" data-tab="email">HR Cold Email</button>
-            <button class="tab-btn" data-tab="followup">5-Day Follow-Up</button>
-          </div>
-
-          <div class="outreach-box" id="outreachBox">Run a scan or enter a role &amp; company above to generate your outreach message.</div>
+        <div class="iq-list" id="iqList">
+          <p class="helper-hint" style="margin:0;">Run an ATS scan in the ATS Scanner tab to generate tailored interview questions.</p>
         </div>
       </div>
 
-      <!-- TAB 4: JOB APPLICATION TRACKER -->
-      <div class="app-panel" id="panelTracker">
+      <div class="card" style="margin-bottom:0;">
+        <div class="panel-top">
+          <h3>HR &amp; Referral Outreach Templates</h3>
+          <button class="btn-secondary" id="copyOutreachBtn">Copy Message</button>
+        </div>
+
+        <div class="outreach-inputs">
+          <input class="text-input" id="roleField" placeholder="Role title (e.g., Frontend Developer)" />
+          <input class="text-input" id="companyField" placeholder="Company name (e.g., Razorpay, Zomato)" />
+        </div>
+
+        <div class="tab-row">
+          <button class="tab-btn active" data-tab="referral">LinkedIn Referral DM</button>
+          <button class="tab-btn" data-tab="email">HR Cold Email</button>
+          <button class="tab-btn" data-tab="followup">5-Day Follow-Up</button>
+        </div>
+
+        <div class="outreach-box" id="outreachBox">Run a scan or enter a role &amp; company above to generate your outreach message.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 5: JOB APPLICATION TRACKER -->
+  <div class="app-view" id="viewTracker">
+    <div class="compact-wrap">
+      <div class="card" style="margin-bottom:0;">
         <div class="panel-top">
           <h3>My Job Applications Tracker</h3>
         </div>
@@ -1250,74 +1320,77 @@
         <div class="tracker-list" id="trackerList"></div>
       </div>
     </div>
+  </div>
 
-    <!-- USER FEEDBACK -->
-    <section class="card" id="feedback">
-      <h2 class="card-title">Share Your Feedback</h2>
-      <p class="card-sub">Your feedback directly shapes the next update of FirstCallCV.</p>
+  <!-- VIEW 6: FEEDBACK & FAQ -->
+  <div class="app-view" id="viewFeedback">
+    <div class="compact-wrap">
+      <section class="card" id="feedback">
+        <h2 class="card-title">Share Your Feedback</h2>
+        <p class="card-sub">Your feedback directly shapes the next update of FirstCallCV.</p>
 
-      <div class="feedback-grid">
-        <div>
-          <label class="field-label">How useful was FirstCallCV?</label>
-          <div class="star-row" id="starRow">
-            <button class="star-btn active" data-star="1">★</button>
-            <button class="star-btn active" data-star="2">★</button>
-            <button class="star-btn active" data-star="3">★</button>
-            <button class="star-btn active" data-star="4">★</button>
-            <button class="star-btn active" data-star="5">★</button>
+        <div class="feedback-grid">
+          <div>
+            <label class="field-label">How useful was FirstCallCV?</label>
+            <div class="star-row" id="starRow">
+              <button class="star-btn active" data-star="1">★</button>
+              <button class="star-btn active" data-star="2">★</button>
+              <button class="star-btn active" data-star="3">★</button>
+              <button class="star-btn active" data-star="4">★</button>
+              <button class="star-btn active" data-star="5">★</button>
+            </div>
+
+            <div class="fb-chips" id="fbChips">
+              <button class="fb-chip active" data-cat="Feature Idea">Feature Idea</button>
+              <button class="fb-chip" data-cat="Resume Accuracy">Resume Accuracy</button>
+              <button class="fb-chip" data-cat="Design / UI">Design / UI</button>
+              <button class="fb-chip" data-cat="Bug Report">Bug Report</button>
+            </div>
+
+            <textarea class="fb-textarea" id="fbInput" placeholder="Write your suggestion or feedback here..."></textarea>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" id="submitFbBtn">Submit Feedback</button>
+              <button class="btn-secondary" id="copyFbBtn">Copy Feedback</button>
+            </div>
+            <div class="fb-status" id="fbStatus"></div>
           </div>
 
-          <div class="fb-chips" id="fbChips">
-            <button class="fb-chip active" data-cat="Feature Idea">Feature Idea</button>
-            <button class="fb-chip" data-cat="Resume Accuracy">Resume Accuracy</button>
-            <button class="fb-chip" data-cat="Design / UI">Design / UI</button>
-            <button class="fb-chip" data-cat="Bug Report">Bug Report</button>
+          <div class="fb-history">
+            <h4>Your Recent Feedback</h4>
+            <div id="fbList"></div>
           </div>
-
-          <textarea class="fb-textarea" id="fbInput" placeholder="Write your suggestion or feedback here..."></textarea>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-primary" id="submitFbBtn">Submit Feedback</button>
-            <button class="btn-secondary" id="copyFbBtn">Copy Feedback</button>
-          </div>
-          <div class="fb-status" id="fbStatus"></div>
         </div>
+      </section>
 
-        <div class="fb-history">
-          <h4>Your Recent Feedback</h4>
-          <div id="fbList"></div>
+      <section class="card" id="faq" style="margin-bottom:0;">
+        <h2 class="card-title">Frequently Asked Questions</h2>
+        <p class="card-sub">Quick answers about ATS scanning, formatting preservation, and privacy.</p>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Is FirstCallCV really free with no login required?</summary>
+            <p>Yes. FirstCallCV is 100% free and requires no account or sign-up. You can upload a PDF or TXT resume, check your ATS match score, optimize weak lines 1-for-1, export an ATS-ready PDF, and track applications immediately.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is my resume data private and secure?</summary>
+            <p>Yes. All PDF parsing, keyword analysis, PDF export, and job application tracking run directly inside your browser. Your resume is never uploaded to or stored on any external server.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What is a good ATS score to get shortlisted for interviews?</summary>
+            <p>Aim for 75% or higher against the target job description. Focus on matching core required skills, replacing weak phrases like "Worked on" or "Responsible for" with strong action verbs, and adding measurable numbers.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I include my profile photo in the exported PDF resume?</summary>
+            <p>Yes. Inside Templates &amp; PDF, you can optionally attach your profile photo and export it cleanly into your PDF resume, or leave it photo-free for MNC ATS compliance.</p>
+          </details>
         </div>
-      </div>
-    </section>
-
-    <!-- SEO FAQ -->
-    <section class="card" id="faq">
-      <h2 class="card-title">Frequently Asked Questions</h2>
-      <p class="card-sub">Quick answers about ATS scanning, formatting preservation, and privacy.</p>
-      <div class="faq-list">
-        <details class="faq-item" open>
-          <summary>Is FirstCallCV really free with no login required?</summary>
-          <p>Yes. FirstCallCV is 100% free and requires no account or sign-up. You can upload a PDF or TXT resume, check your ATS match score, optimize weak lines 1-for-1, export an ATS-ready PDF, and track applications immediately.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Is my resume data private and secure?</summary>
-          <p>Yes. All PDF parsing, keyword analysis, PDF export, and job application tracking run directly inside your browser. Your resume is never uploaded to or stored on any external server.</p>
-        </details>
-        <details class="faq-item">
-          <summary>What is a good ATS score to get shortlisted for interviews?</summary>
-          <p>Aim for 75% or higher against the target job description. Focus on matching core required skills, replacing weak phrases like "Worked on" or "Responsible for" with strong action verbs, and adding measurable numbers.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Can I include my profile photo in the exported PDF resume?</summary>
-          <p>Yes. Inside Tab 2 (Templates &amp; PDF), you can optionally attach your profile photo and export it cleanly into your PDF resume, or leave it photo-free for MNC ATS compliance.</p>
-        </details>
-      </div>
-    </section>
+      </section>
+    </div>
+  </div>
 
     <footer>
       FirstCallCV &mdash; 100% private client-side workspace. Built to turn resume silence into your first interview call.
     </footer>
-  </main>
 
   <canvas id="scoreCanvas" width="800" height="440"></canvas>
 
@@ -1325,8 +1398,11 @@
     const htmlEl = document.documentElement;
     const themeToggle = document.getElementById("themeToggle");
     const heroSampleBtn = document.getElementById("heroSampleBtn");
-    const appTabs = document.querySelectorAll(".app-tab");
-    const appPanels = document.querySelectorAll(".app-panel");
+    const viewNavBtns = document.querySelectorAll(".view-nav-btn");
+    const appViews = document.querySelectorAll(".app-view");
+    const logoHomeBtn = document.getElementById("logoHomeBtn");
+    const navScanBtn = document.getElementById("navScanBtn");
+    const heroStartBtn = document.getElementById("heroStartBtn");
     const trackerCountBadge = document.getElementById("trackerCountBadge");
     const goStudioBtn = document.getElementById("goStudioBtn");
 
@@ -1415,17 +1491,21 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // --- WORKSPACE TAB SWITCHING ---
-    function openAppTab(panelId) {
-      appTabs.forEach((t) => t.classList.toggle("active", t.dataset.panel === panelId));
-      appPanels.forEach((p) => p.classList.toggle("active", p.id === panelId));
+    // --- FULL-SCREEN VIEW SWITCHING (ZERO LONG SCROLL) ---
+    function openView(viewId) {
+      viewNavBtns.forEach((b) => b.classList.toggle("active", b.dataset.view === viewId));
+      appViews.forEach((v) => v.classList.toggle("active", v.id === viewId));
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
-    appTabs.forEach((btn) => {
-      btn.addEventListener("click", () => openAppTab(btn.dataset.panel));
+    viewNavBtns.forEach((btn) => {
+      btn.addEventListener("click", () => openView(btn.dataset.view));
     });
 
-    goStudioBtn.addEventListener("click", () => openAppTab("panelStudio"));
+    logoHomeBtn.addEventListener("click", (e) => { e.preventDefault(); openView("viewHome"); });
+    navScanBtn.addEventListener("click", () => openView("viewScanner"));
+    heroStartBtn.addEventListener("click", () => openView("viewScanner"));
+    goStudioBtn.addEventListener("click", () => openView("viewStudio"));
 
     // --- THEME TOGGLE ---
     themeToggle.addEventListener("click", () => {
@@ -1715,9 +1795,8 @@ Responsibilities:
     heroSampleBtn.addEventListener("click", () => {
       starterSelect.value = "fresher_tech";
       loadStarterByKey("fresher_tech");
-      openAppTab("panelScanner");
+      openView("viewScanner");
       runScan();
-      document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
     });
 
     // --- QUICK TEXT TOOLBAR ---

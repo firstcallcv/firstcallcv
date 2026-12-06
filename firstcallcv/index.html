@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -727,6 +727,7 @@
     }
 
     .resume-paper {
+      position: relative;
       background: #ffffff;
       color: #0f172a;
       border: 1px solid #cbd5e1;
@@ -735,8 +736,40 @@
       font-size: 0.86rem;
       line-height: 1.55;
       white-space: pre-wrap;
-      max-height: 360px;
+      max-height: 380px;
       overflow-y: auto;
+    }
+
+    .resume-photo-preview {
+      float: right;
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      margin: 0 0 12px 16px;
+      display: none;
+    }
+
+    .resume-photo-preview.visible {
+      display: block;
+    }
+
+    .photo-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .photo-note {
+      font-size: 0.77rem;
+      color: var(--text-soft);
     }
 
     .resume-paper.tpl-classic {
@@ -1289,7 +1322,14 @@
             <button class="tab-btn" data-tpl="fresher">Structured Compact</button>
           </div>
 
-          <div class="resume-paper tpl-classic" id="resumePreview"></div>
+          <div class="photo-bar">
+            <label class="btn-secondary" for="photoInput">Add Profile Photo (Optional)</label>
+            <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+            <button class="btn-secondary" id="removePhotoBtn" style="display:none;">Remove Photo</button>
+            <span class="photo-note" id="photoStatus">Keep your resume photo if needed (ATS tip: photo-free is safest for MNCs).</span>
+          </div>
+
+          <div class="resume-paper tpl-classic" id="resumePreview"><img id="resumePhotoImg" class="resume-photo-preview" alt="Profile photo" /><span id="resumePreviewText"></span></div>
 
           <div class="pdf-bar">
             <button class="btn-primary" id="downloadPdfBtn">Download Corrected Resume (PDF)</button>
@@ -1460,6 +1500,12 @@
     const copyMissingBtn = document.getElementById("copyMissingBtn");
 
     const resumePreview = document.getElementById("resumePreview");
+    const resumePreviewText = document.getElementById("resumePreviewText");
+    const photoInput = document.getElementById("photoInput");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+    const photoStatus = document.getElementById("photoStatus");
+    const resumePhotoImg = document.getElementById("resumePhotoImg");
+    let uploadedPhotoDataUrl = null;
     const tplBtns = document.querySelectorAll("[data-tpl]");
     const downloadPdfBtn = document.getElementById("downloadPdfBtn");
     const printPdfBtn = document.getElementById("printPdfBtn");
@@ -1857,7 +1903,33 @@ Responsibilities:
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
             const content = await page.getTextContent();
-            fullText += content.items.map((item) => item.str).join(" ") + "\n";
+            const rows = [];
+            content.items.forEach((item) => {
+              const str = item.str;
+              if (!str || !str.trim()) return;
+              const y = Math.round(item.transform[5]);
+              const x = item.transform[4];
+              let row = rows.find((r) => Math.abs(r.y - y) <= 3);
+              if (!row) {
+                row = { y, items: [] };
+                rows.push(row);
+              }
+              row.items.push({ x, str });
+            });
+            // Sort lines top-to-bottom (higher Y = higher on PDF page)
+            rows.sort((a, b) => b.y - a.y);
+            let prevY = null;
+            rows.forEach((row) => {
+              row.items.sort((a, b) => a.x - b.x);
+              const lineText = row.items.map((i) => i.str).join(" ").replace(/\s+/g, " ").trim();
+              if (!lineText) return;
+              if (prevY !== null && prevY - row.y > 22) {
+                fullText += "\n";
+              }
+              fullText += lineText + "\n";
+              prevY = row.y;
+            });
+            fullText += "\n";
           }
           resumeInput.value = fullText.trim();
           fileStatus.textContent = `Loaded PDF (${pdf.numPages} page${pdf.numPages > 1 ? "s" : ""}): ${file.name}`;
@@ -1906,41 +1978,46 @@ Responsibilities:
       "self-motivated", "passionate", "good communication", "quick learner", "detail-oriented"
     ];
 
-    function stripOuterPunctuation(line) {
-      const hasBullet = /^[-•*]\s*/.test(line);
-      const clean = line.replace(/^[-•*]\s*/, "").replace(/[.!?,;]+$/, "").trim();
-      return { prefix: hasBullet ? "- " : "", clean };
+    function parseLineFormat(rawLine) {
+      const match = rawLine.match(/^(\s*(?:[-•*–—]|\d+[.)])\s*)/);
+      const prefix = match ? match[1] : "";
+      const body = rawLine.slice(prefix.length);
+      const hadPeriod = /\.\s*$/.test(body);
+      const clean = body.replace(/[.!?,;]+\s*$/, "").trim();
+      return { prefix, clean, endPunct: hadPeriod ? "." : "" };
     }
 
     const WEAK_REWRITE_RULES = [
       {
         pattern: /\bworked on\b/i,
-        rewrite: (line) => {
-          const { prefix, clean } = stripOuterPunctuation(line);
-          return `${prefix}${clean.replace(/\bworked on\b/i, "Engineered and delivered")}, boosting efficiency by 25%+.`;
+        rewrite: (rawLine) => {
+          const { prefix, clean, endPunct } = parseLineFormat(rawLine);
+          return `${prefix}${clean.replace(/\bworked on\b/i, "Engineered and delivered")} (improved efficiency by 25%+)${endPunct || "."}`;
         }
       },
       {
         pattern: /\bresponsible for\b/i,
-        rewrite: (line) => {
-          const { prefix, clean } = stripOuterPunctuation(line);
+        rewrite: (rawLine) => {
+          const { prefix, clean, endPunct } = parseLineFormat(rawLine);
           const upgraded = clean
             .replace(/\bresponsible for making\b/i, "Built and shipped")
             .replace(/\bresponsible for\b/i, "Owned and executed");
-          return `${prefix}${upgraded}, improving delivery speed by 30%.`;
+          return `${prefix}${upgraded}, improving delivery speed by 30%${endPunct || "."}`;
         }
       },
       {
         pattern: /\bhelped (with|in|to)\b/i,
-        rewrite: (line) => {
-          const { prefix, clean } = stripOuterPunctuation(line);
-          return `${prefix}${clean.replace(/\bhelped (with|in|to)\b/i, "Collaborated to deliver")}, achieving 100% on-time completion.`;
+        rewrite: (rawLine) => {
+          const { prefix, clean, endPunct } = parseLineFormat(rawLine);
+          return `${prefix}${clean.replace(/\bhelped (with|in|to)\b/i, "Collaborated to deliver")}, achieving 100% on-time completion${endPunct || "."}`;
         }
       },
       {
         pattern: /\b(hardworking|self-motivated|team player)\b/i,
-        rewrite: (line, skills) =>
-          `Results-driven professional skilled in ${skills.slice(0, 3).join(", ") || "core role competencies"}, focused on delivering measurable business impact.`
+        rewrite: (rawLine, skills) => {
+          const { prefix } = parseLineFormat(rawLine);
+          return `${prefix}Results-driven professional skilled in ${skills.slice(0, 3).join(", ") || "core role competencies"}, focused on delivering measurable business impact.`;
+        }
       }
     ];
 
@@ -1962,22 +2039,33 @@ Responsibilities:
     }
 
     function buildBulletFixes(resumeText, topSkills) {
-      const lines = resumeText.split("\n").map((l) => l.trim()).filter((l) => l.length > 18);
+      const rawLines = resumeText.split("\n");
       const fixes = [];
-      for (const line of lines) {
+      for (let idx = 0; idx < rawLines.length; idx++) {
+        const rawLine = rawLines[idx];
+        const trimmed = rawLine.trim();
+        if (trimmed.length < 18 || trimmed.length > 260) continue;
         for (const rule of WEAK_REWRITE_RULES) {
-          if (rule.pattern.test(line)) {
-            fixes.push({ before: line, after: rule.rewrite(line, topSkills) });
+          if (rule.pattern.test(trimmed)) {
+            fixes.push({
+              lineIndex: idx,
+              before: rawLine,
+              after: rule.rewrite(rawLine, topSkills)
+            });
             break;
           }
         }
-        if (fixes.length >= 5) break;
+        if (fixes.length >= 6) break;
       }
       return fixes;
     }
 
-    function replaceLineInResume(oldLine, newLine) {
-      resumeInput.value = resumeInput.value.replace(oldLine, newLine);
+    function replaceLineInResume(lineIndex, newLine) {
+      const lines = resumeInput.value.split("\n");
+      if (lineIndex >= 0 && lineIndex < lines.length) {
+        lines[lineIndex] = newLine;
+        resumeInput.value = lines.join("\n");
+      }
       saveBaseResume();
       updateResumePreview();
       runScan();
@@ -1985,11 +2073,13 @@ Responsibilities:
 
     fixAllBtn.addEventListener("click", () => {
       if (currentFixes.length === 0) return;
-      let updated = resumeInput.value;
+      const lines = resumeInput.value.split("\n");
       currentFixes.forEach((item) => {
-        updated = updated.replace(item.before, item.after);
+        if (item.lineIndex >= 0 && item.lineIndex < lines.length) {
+          lines[item.lineIndex] = item.after;
+        }
       });
-      resumeInput.value = updated;
+      resumeInput.value = lines.join("\n");
       saveBaseResume();
       updateResumePreview();
       runScan();
@@ -2072,8 +2162,31 @@ Responsibilities:
     }
 
     function updateResumePreview() {
-      resumePreview.textContent = resumeInput.value.trim() || "Your formatted resume preview will appear here...";
+      resumePreviewText.textContent = resumeInput.value.trim() || "Your formatted resume preview will appear here...";
     }
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPhotoDataUrl = reader.result;
+        resumePhotoImg.src = uploadedPhotoDataUrl;
+        resumePhotoImg.classList.add("visible");
+        removePhotoBtn.style.display = "inline-flex";
+        photoStatus.textContent = `Photo attached: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      uploadedPhotoDataUrl = null;
+      resumePhotoImg.src = "";
+      resumePhotoImg.classList.remove("visible");
+      removePhotoBtn.style.display = "none";
+      photoInput.value = "";
+      photoStatus.textContent = "Photo removed.";
+    });
 
     resumeInput.addEventListener("input", () => {
       saveBaseResume();
@@ -2115,6 +2228,13 @@ Responsibilities:
         doc.rect(margin, 32, maxWidth, 2, "F");
       }
 
+      if (uploadedPhotoDataUrl) {
+        try {
+          const imgType = uploadedPhotoDataUrl.includes("image/png") ? "PNG" : "JPEG";
+          doc.addImage(uploadedPhotoDataUrl, imgType, pageWidth - margin - 72, 42, 72, 72);
+        } catch {}
+      }
+
       const rawLines = text.split("\n");
       let y = 58;
 
@@ -2144,7 +2264,8 @@ Responsibilities:
           doc.setTextColor(31, 41, 55);
         }
 
-        const wrapped = doc.splitTextToSize(trimmed, maxWidth);
+        const lineMaxWidth = uploadedPhotoDataUrl && y < 126 ? maxWidth - 88 : maxWidth;
+        const wrapped = doc.splitTextToSize(trimmed, lineMaxWidth);
         wrapped.forEach((wLine) => {
           if (y > pageHeight - 48) {
             doc.addPage();
@@ -2413,7 +2534,7 @@ Best regards,
             </div>
           `;
           card.querySelector(".btn-success").addEventListener("click", () => {
-            replaceLineInResume(item.before, item.after);
+            replaceLineInResume(item.lineIndex, item.after);
           });
           const copyBtn = card.querySelector(".btn-secondary");
           copyBtn.addEventListener("click", () => {
@@ -2488,4 +2609,3 @@ Best regards,
   </script>
 </body>
 </html>
-```

@@ -861,6 +861,9 @@
     .resume-paper.tpl-classic { font-family: Georgia, "Times New Roman", serif; border-top: 4px solid #0f172a; }
     .resume-paper.tpl-modern { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; border-top: 7px solid #4f46e5; }
     .resume-paper.tpl-fresher { font-family: "Trebuchet MS", system-ui, sans-serif; border-left: 6px solid #10b981; }
+    .resume-paper.tpl-minimal { font-family: "Courier New", ui-monospace, monospace; border-top: 3px dashed #64748b; }
+    .resume-paper.tpl-corporate { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; border-top: 8px solid #1e3a8a; border-bottom: 4px solid #1e3a8a; }
+    .resume-paper.tpl-harvard { font-family: Georgia, "Times New Roman", serif; border-top: 2px solid #000000; border-bottom: 2px solid #000000; }
 
     .pdf-bar { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -1033,7 +1036,7 @@
     <button class="view-nav-btn" data-view="viewStudio">Templates &amp; PDF</button>
     <button class="view-nav-btn" data-view="viewPrep">Interview &amp; HR</button>
     <button class="view-nav-btn" data-view="viewTracker">Job Tracker <span class="tab-badge" id="trackerCountBadge">0</span></button>
-    <button class="view-nav-btn" data-view="viewFeedback">Feedback &amp; FAQ</button>
+    <button class="view-nav-btn" id="navFeedbackBtn" data-view="viewFeedback" style="display:none;">Feedback &amp; FAQ</button>
   </div>
 
   <!-- VIEW 1: HOME (CLEAN SPLIT HERO + 3 STEPS) -->
@@ -1257,6 +1260,9 @@
           <button class="tab-btn active" data-tpl="classic">Classic ATS</button>
           <button class="tab-btn" data-tpl="modern">Modern Executive</button>
           <button class="tab-btn" data-tpl="fresher">Structured Compact</button>
+          <button class="tab-btn" data-tpl="minimal">Minimal Tech</button>
+          <button class="tab-btn" data-tpl="corporate">Corporate Navy</button>
+          <button class="tab-btn" data-tpl="harvard">Harvard Academic</button>
         </div>
 
         <div class="photo-bar">
@@ -1271,6 +1277,14 @@
         <div class="pdf-bar">
           <button class="btn-primary" id="downloadPdfBtn">Download Corrected Resume (PDF)</button>
           <button class="btn-secondary" id="printPdfBtn">Print / Save Clean PDF</button>
+        </div>
+
+        <div id="postPdfFeedbackBanner" style="display:none;margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:0.9rem;">Resume ready! How was FirstCallCV?</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Tell us in 10 seconds what worked or what to improve.</div>
+          </div>
+          <button class="btn-primary" id="openPostFeedbackBtn" type="button">Give Feedback &amp; FAQ &rarr;</button>
         </div>
       </div>
     </div>
@@ -1429,6 +1443,18 @@
     const copyShareTextBtn = document.getElementById("copyShareTextBtn");
     const whatsappShareBtn = document.getElementById("whatsappShareBtn");
     const scannerSampleBtn = document.getElementById("scannerSampleBtn");
+    const navFeedbackBtn = document.getElementById("navFeedbackBtn");
+    const postPdfFeedbackBanner = document.getElementById("postPdfFeedbackBanner");
+    const openPostFeedbackBtn = document.getElementById("openPostFeedbackBtn");
+
+    function unlockFeedbackUI(showPdfBanner = false) {
+      if (navFeedbackBtn) navFeedbackBtn.style.display = "inline-flex";
+      if (showPdfBanner && postPdfFeedbackBanner) postPdfFeedbackBanner.style.display = "flex";
+    }
+
+    if (openPostFeedbackBtn) {
+      openPostFeedbackBtn.addEventListener("click", () => openView("viewFeedback"));
+    }
     const scoreCanvas = document.getElementById("scoreCanvas");
 
     const mKwVal = document.getElementById("mKwVal");
@@ -2151,6 +2177,16 @@ Responsibilities:
       } else if (currentTemplate === "fresher") {
         doc.setFillColor(16, 185, 129);
         doc.rect(0, 0, 10, pageHeight, "F");
+      } else if (currentTemplate === "corporate") {
+        doc.setFillColor(30, 58, 138);
+        doc.rect(0, 0, pageWidth, 14, "F");
+        doc.rect(0, pageHeight - 8, pageWidth, 8, "F");
+      } else if (currentTemplate === "minimal") {
+        doc.setFillColor(100, 116, 139);
+        doc.rect(margin, 32, 90, 3, "F");
+      } else if (currentTemplate === "harvard") {
+        doc.setFillColor(0, 0, 0);
+        doc.rect(margin, 30, maxWidth, 1.5, "F");
       } else {
         doc.setFillColor(15, 23, 42);
         doc.rect(margin, 32, maxWidth, 2, "F");
@@ -2172,20 +2208,24 @@ Responsibilities:
         const isName = index === 0;
         const isHeading = /^[A-Z][A-Z\s&/]{2,}$/.test(trimmed) && trimmed.length < 35;
 
+        const pdfFont = (currentTemplate === "classic" || currentTemplate === "harvard") ? "times" : (currentTemplate === "minimal" ? "courier" : "helvetica");
         if (isName) {
           doc.setFontSize(18);
-          doc.setFont(currentTemplate === "classic" ? "times" : "helvetica", "bold");
-          doc.setTextColor(15, 23, 42);
+          doc.setFont(pdfFont, "bold");
+          doc.setTextColor(currentTemplate === "corporate" ? 30 : 15, currentTemplate === "corporate" ? 58 : 23, currentTemplate === "corporate" ? 138 : 42);
         } else if (isHeading) {
           y += 6;
           doc.setFontSize(11.5);
-          doc.setFont(currentTemplate === "classic" ? "times" : "helvetica", "bold");
+          doc.setFont(pdfFont, "bold");
           if (currentTemplate === "modern") doc.setTextColor(79, 70, 229);
           else if (currentTemplate === "fresher") doc.setTextColor(16, 185, 129);
+          else if (currentTemplate === "corporate") doc.setTextColor(30, 58, 138);
+          else if (currentTemplate === "minimal") doc.setTextColor(71, 85, 105);
+          else if (currentTemplate === "harvard") doc.setTextColor(0, 0, 0);
           else doc.setTextColor(15, 23, 42);
         } else {
           doc.setFontSize(10.5);
-          doc.setFont(currentTemplate === "classic" ? "times" : "helvetica", "normal");
+          doc.setFont(pdfFont, "normal");
           doc.setTextColor(31, 41, 55);
         }
 
@@ -2204,9 +2244,10 @@ Responsibilities:
       });
 
       doc.save(`FirstCallCV-${currentTemplate}-Resume.pdf`);
+      unlockFeedbackUI(true);
     });
 
-    printPdfBtn.addEventListener("click", () => window.print());
+    printPdfBtn.addEventListener("click", () => { window.print(); unlockFeedbackUI(true); });
 
     function updateOutreachMessage() {
       const role = roleField.value.trim() || (jdInput.value.trim().split("\n")[0] || "this role").slice(0, 45);
@@ -2472,6 +2513,7 @@ Best regards,
       updateResumePreview();
       updateOutreachMessage();
       results.classList.add("visible");
+      unlockFeedbackUI(false);
     }
 
     hrModeBtn.addEventListener("click", () => {
@@ -2534,4 +2576,4 @@ Best regards,
     renderFeedback();
   </script>
 </body>
-</html>
+</html

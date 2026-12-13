@@ -1158,7 +1158,7 @@
             <button class="mode-option roast" id="roastModeBtn">Candid Roast</button>
           </div>
 
-          <button class="btn-primary" id="scanBtn">Analyze &amp; Optimize Resume &rarr;</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-secondary" id="scannerSampleBtn" type="button">Try Sample</button><button class="btn-primary" id="scanBtn">Analyze &amp; Optimize Resume &rarr;</button></div>
         </div>
 
         <div class="error-msg" id="errorMsg"></div>
@@ -1202,6 +1202,7 @@
                 <button class="btn-secondary" id="goStudioBtn">Open PDF Studio &rarr;</button>
                 <button class="btn-secondary" id="downloadCardBtn">Score Card (PNG)</button>
                 <button class="btn-secondary" id="copyShareTextBtn">Copy Share Text</button>
+                <button class="btn-emerald" id="whatsappShareBtn">Share on WhatsApp</button>
               </div>
             </div>
           </div>
@@ -1426,6 +1427,8 @@
     const saveAppBtn = document.getElementById("saveAppBtn");
     const downloadCardBtn = document.getElementById("downloadCardBtn");
     const copyShareTextBtn = document.getElementById("copyShareTextBtn");
+    const whatsappShareBtn = document.getElementById("whatsappShareBtn");
+    const scannerSampleBtn = document.getElementById("scannerSampleBtn");
     const scoreCanvas = document.getElementById("scoreCanvas");
 
     const mKwVal = document.getElementById("mKwVal");
@@ -1797,6 +1800,12 @@ Responsibilities:
       starterSelect.value = "fresher_tech";
       loadStarterByKey("fresher_tech");
       openView("viewScanner");
+      runScan();
+    });
+
+    scannerSampleBtn.addEventListener("click", () => {
+      starterSelect.value = "fresher_tech";
+      loadStarterByKey("fresher_tech");
       runScan();
     });
 
@@ -2487,6 +2496,11 @@ Best regards,
       navigator.clipboard?.writeText(shareText);
       copyShareTextBtn.textContent = "Copied";
       setTimeout(() => (copyShareTextBtn.textContent = "Copy Share Text"), 1400);
+    });
+
+    whatsappShareBtn.addEventListener("click", () => {
+      const waText = `My resume scored ${lastScore}% ATS Fit on FirstCallCV (${lastMatched.length} matched skills). Check yours free — zero login: https://firstcallcv.vercel.app/`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, "_blank", "noopener");
     });
 
     tabBtns.forEach((btn) => {

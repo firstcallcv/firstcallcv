@@ -1177,6 +1177,7 @@
               <div class="verdict-meta">
                 <h2 id="verdictTitle">Verdict</h2>
                 <p id="verdictText"></p>
+                <div id="scoreReasons" style="margin-top:8px;font-size:0.78rem;color:var(--text-muted);line-height:1.5;"></div>
               </div>
             </div>
 
@@ -1438,6 +1439,7 @@
     const scoreNum = document.getElementById("scoreNum");
     const verdictTitle = document.getElementById("verdictTitle");
     const verdictText = document.getElementById("verdictText");
+    const scoreReasons = document.getElementById("scoreReasons");
     const saveAppBtn = document.getElementById("saveAppBtn");
     const downloadCardBtn = document.getElementById("downloadCardBtn");
     const copyShareTextBtn = document.getElementById("copyShareTextBtn");
@@ -2070,6 +2072,51 @@ Responsibilities:
       runScan();
     });
 
+    const SKILL_SYNONYMS = [
+      ["js", "javascript", "ecmascript"],
+      ["ts", "typescript"],
+      ["py", "python"],
+      ["react", "reactjs", "react.js"],
+      ["node", "nodejs", "node.js"],
+      ["next", "nextjs", "next.js"],
+      ["vue", "vuejs", "vue.js"],
+      ["postgres", "postgresql"],
+      ["mongo", "mongodb"],
+      ["aws", "amazon web services"],
+      ["gcp", "google cloud", "google cloud platform"],
+      ["azure", "microsoft azure"],
+      ["k8s", "kubernetes"],
+      ["ci/cd", "cicd", "continuous integration"],
+      ["ml", "machine learning"],
+      ["ai", "artificial intelligence"],
+      ["nlp", "natural language processing"],
+      ["rest", "rest api", "restful", "rest apis"],
+      ["ui/ux", "ux/ui", "ui ux"],
+      ["excel", "ms excel", "microsoft excel"],
+      ["power bi", "powerbi"],
+      ["autocad", "cad"],
+      ["bim", "building information modeling"],
+      ["c++", "cpp"],
+      ["c#", "csharp"]
+    ];
+
+    function tokenMatches(haystack, token) {
+      if (!token) return false;
+      if (token.length <= 3 || /^[a-z0-9+#.]+$/i.test(token)) {
+        const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
+        return re.test(haystack);
+      }
+      return haystack.includes(token);
+    }
+
+    function resumeHasKeyword(resumeLower, kw) {
+      if (tokenMatches(resumeLower, kw)) return true;
+      const group = SKILL_SYNONYMS.find((g) => g.includes(kw));
+      if (!group) return false;
+      return group.some((alt) => tokenMatches(resumeLower, alt));
+    }
+
     function extractKeywords(text) {
       const lower = text.toLowerCase();
       const foundSet = new Set();
@@ -2362,7 +2409,7 @@ Best regards,
       const matched = [];
       const missing = [];
       jdKeywords.forEach((kw) => {
-        if (resumeLower.includes(kw)) matched.push(kw);
+        if (resumeHasKeyword(resumeLower, kw)) matched.push(kw);
         else missing.push(kw);
       });
 
@@ -2370,13 +2417,15 @@ Best regards,
       lastMissing = missing;
 
       const kwPct = jdKeywords.length > 0 ? Math.round((matched.length / jdKeywords.length) * 100) : 0;
-      let score = Math.round((kwPct / 100) * 65);
+      const kwPoints = Math.round((kwPct / 100) * 65);
+      let score = kwPoints;
 
       const flags = [];
       const hasNumbers = /\b\d+(\.\d+)?(%|\+|x|k|lakh|cr)?\b/i.test(resumeText.replace(/\b20\d{2}\b/g, ""));
       const numPct = hasNumbers ? 100 : 25;
+      const numPoints = hasNumbers ? 15 : 0;
+      score += numPoints;
       if (hasNumbers) {
-        score += 15;
         flags.push("Pass: Quantified metrics or numbers detected in your resume.");
       } else {
         flags.push(
@@ -2388,11 +2437,11 @@ Best regards,
 
       const foundCliches = CLICHE_WORDS.filter((phrase) => resumeLower.includes(phrase));
       const langPct = Math.max(20, 100 - foundCliches.length * 25);
+      const langPoints = foundCliches.length === 0 ? 10 : Math.max(0, 10 - foundCliches.length * 3);
+      score += langPoints;
       if (foundCliches.length === 0) {
-        score += 10;
         flags.push("Pass: Clean, action-oriented phrasing with no weak clichés.");
       } else {
-        score += Math.max(0, 10 - foundCliches.length * 3);
         flags.push(
           currentMode === "roast"
             ? `Roast: Cliché alert (${foundCliches.join(", ")}) — thousands of resumes copy-paste these exact words. Replace them using the Weak Line Optimizer above.`
@@ -2403,8 +2452,9 @@ Best regards,
       const hasEmail = /\S+@\S+\.\S+/.test(resumeText);
       const hasSections = /(experience|projects|internship)/i.test(resumeText) && /(education|skills)/i.test(resumeText);
       const structPct = hasEmail && hasSections ? 100 : hasEmail || hasSections ? 60 : 25;
+      const structPoints = (hasEmail && hasSections) ? 10 : 0;
+      score += structPoints;
       if (hasEmail && hasSections) {
-        score += 10;
         flags.push("Pass: Contact details and standard ATS headings detected.");
       } else {
         flags.push("Action Needed: Ensure your Email, Skills, Education, and Experience/Projects headings are clearly labeled.");
@@ -2447,6 +2497,9 @@ Best regards,
       scoreNum.textContent = score + "%";
       verdictTitle.textContent = title;
       verdictText.textContent = message;
+      if (scoreReasons) {
+        scoreReasons.innerHTML = `<strong>Score Breakdown:</strong> Keywords ${kwPoints}/65 (${matched.length}/${jdKeywords.length}) &bull; Metrics ${numPoints}/15 &bull; Clarity ${langPoints}/10 &bull; Structure ${structPoints}/10`;
+      }
 
       mKwVal.textContent = kwPct + "%";
       mKwBar.style.width = kwPct + "%";

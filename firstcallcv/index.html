@@ -26,8 +26,9 @@
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23ffffff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
   />
   <title>FirstCallCV — Free ATS Resume Checker &amp; PDF Optimizer</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -443,7 +444,9 @@
       flex-shrink: 0;
     }
 
-    .step-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 2px; }
+    .step-card h2, .step-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 2px; }
+    .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 9999; background: var(--accent, #4f46e5); color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+    .skip-link:focus { left: 8px; }
     .step-card p { font-size: 0.8rem; color: var(--text-soft); }
 
     /* APP WORKSPACE CONTAINER */
@@ -1215,7 +1218,7 @@
       line-height: 1.55;
       max-width: 340px;
     }
-    .footer-col h4 {
+    .footer-col h3, .footer-col h4 {
       font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -1281,10 +1284,11 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <!-- STICKY TOP BAR -->
   <nav class="navbar">
     <div class="nav-inner">
-      <a class="logo" href="#" id="logoHomeBtn">
+      <a class="logo" href="https://firstcallcv.vercel.app/" id="logoHomeBtn">
         <span class="logo-mark">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
@@ -1310,6 +1314,7 @@
     <button class="view-nav-btn" id="navFeedbackBtn" data-view="viewFeedback" style="display:none;">Feedback &amp; FAQ</button>
   </div>
 
+  <main id="main-content">
   <!-- VIEW 1: HOME (CLEAN SPLIT HERO + 3 STEPS) -->
   <div class="app-view active" id="viewHome">
     <section class="hero-wrap">
@@ -1358,21 +1363,21 @@
       <div class="step-card">
         <span class="step-num">1</span>
         <div>
-          <h3>Upload or Paste Resume</h3>
+          <h2>Upload or Paste Resume</h2>
           <p>Line-preserving PDF parser keeps your headings &amp; bullets clean.</p>
         </div>
       </div>
       <div class="step-card">
         <span class="step-num">2</span>
         <div>
-          <h3>1-Click ATS Optimization</h3>
+          <h2>1-Click ATS Optimization</h2>
           <p>Add missing skills &amp; upgrade weak lines 1-for-1 without losing format.</p>
         </div>
       </div>
       <div class="step-card">
         <span class="step-num">3</span>
         <div>
-          <h3>Export PDF &amp; Track Roles</h3>
+          <h2>Export PDF &amp; Track Roles</h2>
           <p>Download a crisp ATS PDF, send HR outreach, and track interviews.</p>
         </div>
       </div>
@@ -1557,7 +1562,7 @@
             <span class="file-status" id="fileStatus">Or paste your resume text below</span>
           </div>
 
-          <select class="select-control" id="starterSelect">
+          <select class="select-control" id="starterSelect" aria-label="Choose a starter resume template">
             <option value="">Load Starter Template...</option>
             <option value="fresher_tech">Tech / Software Fresher</option>
             <option value="sales_biz">Sales / Business / MBA</option>
@@ -1748,8 +1753,8 @@
         </div>
 
         <div class="outreach-inputs">
-          <input class="text-input" id="roleField" placeholder="Role title (e.g., Frontend Developer)" />
-          <input class="text-input" id="companyField" placeholder="Company name (e.g., Razorpay, Zomato)" />
+          <input class="text-input" id="roleField" aria-label="Target job role title" placeholder="Role title (e.g., Frontend Developer)" />
+          <input class="text-input" id="companyField" aria-label="Target company name" placeholder="Company name (e.g., Razorpay, Zomato)" />
         </div>
 
         <div class="tab-row">
@@ -1802,7 +1807,7 @@
               <button class="fb-chip" data-cat="Bug Report">Bug Report</button>
             </div>
 
-            <textarea class="fb-textarea" id="fbInput" placeholder="Write your suggestion or feedback here..."></textarea>
+            <textarea class="fb-textarea" id="fbInput" aria-label="Write your suggestion or feedback" placeholder="Write your suggestion or feedback here..."></textarea>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-primary" id="submitFbBtn">Submit Feedback</button>
@@ -1843,6 +1848,8 @@
     </div>
   </div>
 
+  </main>
+
     <footer class="site-footer">
       <div class="footer-grid">
         <div class="footer-brand">
@@ -1850,7 +1857,7 @@
           <p>100% free, zero-login, privacy-first ATS resume checker and PDF optimizer built in a single client-side app to turn resume silence into interview calls.</p>
         </div>
         <div class="footer-col">
-          <h4>Workspace Tools</h4>
+          <h3>Workspace Tools</h3>
           <button type="button" onclick="openView('viewHome')">Home</button>
           <button type="button" onclick="openView('viewScanner')">ATS Scanner &amp; Fixer</button>
           <button type="button" onclick="openView('viewStudio')">Templates &amp; PDF Studio</button>
@@ -1858,10 +1865,17 @@
           <button type="button" onclick="openView('viewTracker')">Private Job Tracker</button>
         </div>
         <div class="footer-col">
-          <h4>Connect</h4>
+          <h3>Free ATS Guides</h3>
+          <a href="/ats-resume-checker-without-login.html">ATS Checker Without Login</a>
+          <a href="/free-jobscan-alternative.html">Free Jobscan Alternative</a>
+          <a href="/ats-resume-checker-for-freshers.html">ATS Checker for Freshers</a>
+        </div>
+        <div class="footer-col">
+          <h3>Connect</h3>
           <a href="https://github.com/firstcallcv/firstcallcv" target="_blank" rel="noopener">GitHub Repository</a>
           <a href="https://dev.to/firstcallcv/how-i-built-a-100-client-side-ats-resume-checker-pdf-optimizer-in-a-single-html-file-2bg2" target="_blank" rel="noopener">Engineering Story (Dev.to)</a>
           <a href="https://www.linkedin.com/company/firstcallcv" target="_blank" rel="noopener">LinkedIn Page</a>
+          <a href="https://www.producthunt.com/products/firstcallcv?launch=firstcallcv" target="_blank" rel="noopener">Product Hunt Launch</a>
         </div>
       </div>
       <div class="footer-bottom">
@@ -1979,10 +1993,13 @@
 
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/maejwrpl";
 
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    function ensurePdfWorker() {
+      if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
     }
+    window.addEventListener("DOMContentLoaded", ensurePdfWorker);
 
     // --- FULL-SCREEN VIEW SWITCHING (ZERO LONG SCROLL) ---
     function openView(viewId) {
@@ -2353,7 +2370,8 @@ Responsibilities:
             return;
           }
           const arrayBuffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          ensurePdfWorker();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
           let fullText = "";
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
